@@ -1,0 +1,84 @@
+#!/usr/bin/env ruby
+# Script om plugin-zip te maken voor wordpress
+
+$realbin = ''
+if File.lstat( __FILE__).symlink?
+    $realbin = File.expand_path( File.dirname(File.readlink( __FILE__)))
+else
+    $realbin = File.expand_path( File.dirname( __FILE__))
+end
+libdir = $realbin + '/lib'
+$:.unshift( File.expand_path( libdir))
+
+require 'fileutils'
+require 'getoptlong'
+require 'date'
+require 'msg'
+include Msg
+require 'opleverutils'
+include Opleverutils
+
+opts = GetoptLong.new(
+	[ "-h",			GetoptLong::NO_ARGUMENT ],
+	[ "-G",			GetoptLong::NO_ARGUMENT ],
+	[ '-V',			GetoptLong::REQUIRED_ARGUMENT ]
+)
+
+# process the parsed options
+opts.quiet = 1
+opt_h = false
+opt_git = true
+begin
+	opts.each do |opt, arg|
+		case opt
+			when '-h' then	opt_h = true
+			when '-G' then	opt_git = false
+			when '-V' then	set_verbose( true)
+							set_verbose_level( arg)
+			else 
+				puts "verkeerde optie #{opt}"
+				opts.terminate
+		end
+	end
+rescue GetoptLong::InvalidOption
+	puts opts.error_message
+end
+
+if (ARGV.length != 1) || opt_h || opts.error?
+	puts <<USAGE
+aanroep: #{$0}  -[hG] [-V lvl] releasenaam
+   kopieer files naar lokale dev-installatie van plugin
+   -h       dit scherm
+   -G       niet taggen in git
+   -V lvl   verbose-uitvoer, level lvl
+USAGE
+	exit
+end
+
+gittagnaam = ARGV[0]
+
+if opt_git
+	if bestaat_tag_al_in_git? gittagnaam
+		raise "tagnaam #{gittagnaam} is al bekend. Kies een andere naam."
+	end
+	unless is_alles_ingecheckt_in_git?
+		raise 'exit. git-wijzigingen door te voeren'
+	end
+
+	verander_revisienaam_en_amend_in_git( "#{$realbin}/../release.xml",
+								gittagnaam, 'rev')
+	else
+		puts "sla taggen en controle in git over"
+end
+
+# maak zipfile
+verbose( "maak zipfile", 0)
+destdir =  "/var/www/html/wordpress/wp-content/plugins/deelnemersplugin"
+
+[ 'css/deelnemersplugin.css', 'deelnemersplugin.php',
+	'release.xml'].each do |component|
+    verbose( "kopieer #{component} naar #{destdir}", 3)
+	FileUtils.cp_r( component, "#{destdir}/#{component}")
+end
+
+`chown -R www-data:www-data #{destdir}`

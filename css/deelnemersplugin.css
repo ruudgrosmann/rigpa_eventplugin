@@ -1,0 +1,29 @@
+table.noborder td, table.noborder td {
+	border: 0px;
+}
+table.events {
+    border-collapse: collapse;
+}
+table.events thead td {
+    color: brown;
+    text-align: center;
+}
+table.events td {
+    border: 2px solid linen;
+    background-color: beige;
+    padding-left: 1.5mm;
+    padding-right: 1.5mm;
+}
+td.post {
+    color: grey;
+    font-size: 80%;
+}
+td.scol {
+    text-align: center;
+    color: green;
+} 
+p#versie {
+    text-align: right;
+    font-size: 40%;
+    color: lightgray;
+}
