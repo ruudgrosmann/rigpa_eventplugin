@@ -70,7 +70,7 @@ if opt_git
 	verander_revisienaam_en_amend_in_git( "#{$realbin}/../release.xml",
 								gittagnaam, 'rev')
 	else
-		put "sla taggen en controle in git over"
+		puts "sla taggen en controle in git over"
 end
 
 # maak zipfile

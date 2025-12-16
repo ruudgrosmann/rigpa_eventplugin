@@ -2,7 +2,7 @@
 /*
 Plugin Name:  deelnemersplugin
 Description:  tonen van deelnemerslijsten
-Version:      1.0
+Version:      0.1c
 Author:       Ruud Grosmann
 License:      GPL2
 License URI:  https://www.gnu.org/licenses/gpl-2.0.html
@@ -72,20 +72,6 @@ License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 			$redpag = get_option('dp_example_plugin_options')['lijstpagina'];
 			wp_redirect (get_site_url() . '/' . $redpag);
 		}
-/*
-		function handle_form_submission() {
-			$this->add_logging ("handle form:" . json_encode($_POST));
-			if (isset($_POST['ruudform1'])) {
-				$this->add_logging ('loc005c: ' . $_POST['naam']);
-				$this->add_logging ('loc005d: ' . $_POST['telefoon']);
-				session_start();
-				$_SESSION['ruudmsg2'] =  'ruudform1: ' . $_POST['bericht'];
-				foreach ([ 'bericht', 'naam', 'telefoon'] as $veld) {
-					$_SESSION[$veld] = $_POST[$veld];
-				}
-			}
-		}
-*/
 		public function getitems($items, $menu, $args) {
 			$this->add_logging ('     getitems(loc06)');
 			$this->add_logging (json_encode ($items));
@@ -104,16 +90,12 @@ License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 			return $goedgekeurd;
 		}
 		public function __construct() {
-			//add_action ('init', array ($this, 'handle_form_submission'));
-			add_action ('admin_post_doeruudform1',
-						array ($this, 'verwerk_form'));
-			add_action ('admin_post_nopriv_doeruudform1',
-						array ($this, 'verwerk_form'));
 			add_action ('admin_post_doeeventform',
 						array ($this, 'verwerk_eventform'));
 			add_action ('admin_post_nopriv_doeeventform',
 						array ($this, 'verwerk_eventform'));
-			add_filter('wp_nav_menu_items', array ($this, 'getitems'), 20, 2); 
+			//Navolgende regel geeft wit scherm in de site
+			//add_filter('wp_nav_menu_items', array ($this, 'getitems'), 20, 2); 
 			//add_filter( 'render_block_core/navigation', 'haalitems', 10, 2); 
 			//add_filter('wp_nav_menu_items', 'getitems', 10, 2); 
 
@@ -122,11 +104,9 @@ License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 			// add shortcodes
 			add_shortcode('userinfo', array ($this, 'users'));
 			add_shortcode('eventinfo', array ($this, 'eventdump'));
-			add_shortcode('ruudform1', array ($this, 'test5'));
 			add_shortcode('eventselect', array ($this, 'eventform'));
 			add_shortcode('deelnemerslijst', array ($this, 'eventlist'));
 			add_shortcode('eventnaam', array ($this, 'eventname'));
-			add_shortcode('showdata', array ($this, 'showpost'));
 			add_shortcode('revisie', array ($this, 'getRevision'));
 		}
 		public function load_assets()  {
@@ -199,7 +179,7 @@ License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 			return $eventids;
 		}
 		public function getEventSelect($xevents) {
-			$select = "<select name='events'>";
+			$select = "<select name='events' id='events' size=5>";
 			$hash = array ();
 			// draai om, maak hash van arrays. De keys zijn de events met hun
 			// datum, zoals 'Vier seizoenen meditatie / Groningen @
@@ -333,34 +313,11 @@ License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 							$this->getarraysql (
 							array_merge ($eventIds, $serieIds)))) . "</p>\n" .
 */
-					"<br><button type='submit'>OK</button></form>" .
-					"<p id='versie'>" . $this->getVersie() . "</p>";
+					"<p id='versie'>" . $this->getVersie() . "</p>" .
+					"<button type='submit'>OK</button></form>";
 			} else {
 				return "<p>Je hebt niet de rechten om dit te bekijken</p>";
 			}
-		}
-		public function test5 () {
-			// dit is een manier om een postactie te doen:
-			// de actie admin_post_doeruudform1 wordt geactiveerd.
-			return "<form id='ruudform1' class='ruudform'  action='" .
-				esc_url( admin_url('admin-post.php')) .
-				"' method='post'>" .
-				"<input type='hidden' name='action' value='doeruudform1' />
-				<table><tr><td>
-					<table class='noborder'>
-						<tr><td>naam:</td>
-							<td><input type='text' name='naam'/></td></tr>
-						<tr><td>telefoon:</td>
-							<td><input type='tel' name='telefoon'/></td></tr>
-					</table>
-				</td><td>
-				<label>bericht:</label><textarea name='bericht'></textarea><br>
-				</td></tr></table>
-				<button type='submit' name='ruudform1'>Sla deze op</button>
-			</form>";
-			// en de button is de tweede manier: er is een routine die
-			// bij een form submit afgaat (handle_form_submission)
-			// en in actie komt als het om een ruudform1-post gaat.
 		}
 		// lees releasefile en haal release uit rev-element
 		private function getVersie () {
@@ -375,20 +332,6 @@ License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 		}
 		public function getRevision () {
 			return "<p class='revisie'>Versie " . $this->getVersie() . "</p>";
-		}
-		public function showpost () {
-			session_start();
-			if ($this->has_role (wp_get_current_user() ,
-								$this->toegestane_rollen())) {
-				$uitvoer = "<p>Naam " . $_SESSION['naam'] . "</p>";
-				$uitvoer .= "<p>Telefoon " . $_SESSION['telefoon'] . "</p>";
-				$uitvoer .= "<p>Tester " . $_SESSION['tester'] . "</p>";
-				
-			} else {
-			}
-			$uitvoer .= "<p>site url is " . get_site_url() . "</p>";
-			$uitvoer .= "<p>Het bericht is " . $_SESSION['bericht'] . "</p>";
-			return $uitvoer;
 		}
 	}
 	new DeelnemersPlugin;

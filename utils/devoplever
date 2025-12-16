@@ -72,13 +72,15 @@ if opt_git
 end
 
 # maak zipfile
-verbose( "maak zipfile", 0)
 destdir =  "/var/www/html/wordpress/wp-content/plugins/deelnemersplugin"
 
 [ 'css/deelnemersplugin.css', 'deelnemersplugin.php',
 	'release.xml'].each do |component|
-    verbose( "kopieer #{component} naar #{destdir}", 3)
+    verbose( "kopieer #{component} naar #{destdir}", 1)
 	FileUtils.cp_r( component, "#{destdir}/#{component}")
 end
 
+verbose( "zet rechten en groep goed", 0)
 `chown -R www-data:www-data #{destdir}`
+verbose( "herstart apache", 0)
+`systemctl restart apache2`

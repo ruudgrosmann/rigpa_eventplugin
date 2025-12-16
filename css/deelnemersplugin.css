@@ -9,8 +9,8 @@ table.events thead td {
     text-align: center;
 }
 table.events td {
-    border: 2px solid linen;
-    background-color: beige;
+    border: 2px solid #BC5F1F;
+    background-color: #F6EAC7;
     padding-left: 1.5mm;
     padding-right: 1.5mm;
 }
@@ -22,8 +22,25 @@ td.scol {
     text-align: center;
     color: green;
 } 
+form.eventform {
+	padding-bottom: 4mm;
+}
+form.eventform button {
+	margin-top: 2mm;
+}
 p#versie {
     text-align: right;
-    font-size: 40%;
+    font-size: 50%;
     color: lightgray;
+}
+#events {     
+    background-color: #F6EAC7;
+    color: #BC5F1F;
+}                     
+#events option:checked {
+    color: black;     
+    box-shadow: inset 20px 20px #BC5F1F;
+}
+#events option:hover {
+    background-color: beige;
 }
